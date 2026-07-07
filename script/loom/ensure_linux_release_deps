@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$(uname -s)" != "Linux" ]; then
+  echo "ensure_linux_release_deps only runs on Linux." >&2
+  exit 1
+fi
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$REPO_ROOT"
+
+bash "$REPO_ROOT/script/loom/ensure_cargo_release_deps"
+
+LOCAL_BIN="$HOME/.local/bin"
+mkdir -p "$LOCAL_BIN"
+export PATH="$LOCAL_BIN:$PATH"
+export APPIMAGE_EXTRACT_AND_RUN=1
+
+bash "$REPO_ROOT/script/linux/install_linuxdeploy"
+
+if [[ -n "${GITHUB_PATH:-}" ]]; then
+  echo "$LOCAL_BIN" >> "$GITHUB_PATH"
+fi
+
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+fi
+
+linuxdeploy --version

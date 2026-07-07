@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Inspect upstream changes without rebasing.
+#
+# Loom carries a substantial local-first patch stack, so upstream updates are
+# reviewed during the scheduled Friday intake and applied only as approved
+# cherry-picks or Loom-specific adaptations. The PowerShell intake script now
+# refreshes the local upstream tracking ref directly from GitHub before
+# generating the report.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+echo "==> Fetching origin and upstream..."
+git fetch origin
+
+echo ""
+echo "==> Local branch status"
+git status --short --branch
+
+echo ""
+echo "==> Upstream sync report"
+if command -v pwsh >/dev/null 2>&1; then
+    pwsh -NoProfile -ExecutionPolicy Bypass -File script/loom/upstream_sync_report.ps1 -Fetch
+elif command -v powershell.exe >/dev/null 2>&1; then
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File script/loom/upstream_sync_report.ps1 -Fetch
+else
+    git fetch --no-tags https://github.com/warpdotdev/warp.git +refs/heads/master:refs/remotes/upstream/master
+    base="$(git merge-base HEAD upstream/master)"
+    echo "- Merge base: $base"
+    echo "- Upstream commits since base: $(git rev-list --count "$base..upstream/master")"
+    echo "- Upstream diff:"
+    git diff --shortstat "$base..upstream/master"
+    echo ""
+    echo "Install PowerShell or run ops/upstream-intake/intake_report.ps1 for the full report."
+fi
+
+echo ""
+echo "==> No rebase was performed."
+echo "    See ops/upstream-intake/README.md before integrating upstream changes."

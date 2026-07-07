@@ -1,0 +1,71 @@
+# Idempotent Loom branding rules.
+#
+# Keep these rules conservative. Broad Warp -> Loom replacements belong only in
+# user-facing docs or UI globs where inherited product language is not part of a
+# compatibility contract.
+
+[[preserve]]
+glob = "**/Cargo.toml"
+contains = "name = \"warp\""
+reason = "Cargo package names remain inherited compatibility contracts."
+
+[[preserve]]
+glob = "**/Cargo.lock"
+contains = "name = \"warp\""
+reason = "Cargo lockfile package names are generated compatibility data."
+
+[[preserve]]
+glob = "docs/development/**"
+contains = "upstream Warp"
+reason = "Development docs may refer to upstream Warp as the source project."
+
+[[preserve]]
+glob = "ops/upstream-intake/**"
+contains = "upstream Warp"
+reason = "Upstream intake docs intentionally distinguish Loom from upstream Warp."
+
+[[regex_replace]]
+glob = "app/src/**/*.rs"
+pattern = "\"Warp Terminal\""
+replacement = "\"Loom\""
+reverse_pattern = "\"Loom\""
+reverse_replacement = "\"Warp Terminal\""
+
+[[regex_replace]]
+glob = "app/src/**/*.rs"
+pattern = "\"Warp Agent\""
+replacement = "\"Loom Agent\""
+reverse_pattern = "\"Loom Agent\""
+reverse_replacement = "\"Warp Agent\""
+
+[[regex_replace]]
+glob = "app/src/**/*.rs"
+pattern = "\"Warp AI\""
+replacement = "\"Loom AI\""
+reverse_pattern = "\"Loom AI\""
+reverse_replacement = "\"Warp AI\""
+
+[[regex_replace]]
+glob = "app/src/**/*.rs"
+pattern = "\"Warp Drive\""
+replacement = "\"Loom Drive\""
+reverse_pattern = "\"Loom Drive\""
+reverse_replacement = "\"Warp Drive\""
+
+[[regex_replace]]
+glob = "crates/onboarding/src/**/*.rs"
+pattern = "\bWarp\b"
+replacement = "Loom"
+reverse_pattern = "\bLoom\b"
+reverse_replacement = "Warp"
+
+[[regex_replace]]
+glob = "docs/features/**/*.md"
+pattern = "\bWarp\b"
+replacement = "Loom"
+reverse_pattern = "\bLoom\b"
+reverse_replacement = "Warp"
+
+[[asset_swap]]
+source = "ops/branding/assets/loom-icon.png"
+target = "app/assets/bundled/png/loom-icon.png"

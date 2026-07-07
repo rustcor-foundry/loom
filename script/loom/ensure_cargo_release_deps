@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$REPO_ROOT"
+
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "cargo is required before installing release dependencies." >&2
+  exit 1
+fi
+
+if cargo about --version >/dev/null 2>&1; then
+  cargo about --version
+  exit 0
+fi
+
+echo "Installing cargo release dependencies..."
+bash "$REPO_ROOT/script/install_cargo_release_deps" --no-build-deps
+cargo about --version

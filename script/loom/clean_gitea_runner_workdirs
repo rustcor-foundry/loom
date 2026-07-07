@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${GITHUB_WORKSPACE:-}" ]]; then
+  echo "GITHUB_WORKSPACE is not set; skipping Gitea runner workdir cleanup."
+  exit 0
+fi
+
+WORKSPACE="$(cd "$GITHUB_WORKSPACE" && pwd)"
+RUN_DIR="$(cd "$WORKSPACE/.." && pwd)"
+WORK_ROOT="$(cd "$RUN_DIR/.." && pwd)"
+
+case "$WORK_ROOT" in
+  */.local/share/gitea-runner/work|*/.cache/act|*/work) ;;
+  *)
+    echo "Refusing to clean unexpected runner work root: $WORK_ROOT" >&2
+    exit 1
+    ;;
+esac
+
+if [[ "$RUN_DIR" == "$WORK_ROOT" || ! -d "$RUN_DIR" || ! -d "$WORK_ROOT" ]]; then
+  echo "Refusing to clean with invalid runner paths: run=$RUN_DIR root=$WORK_ROOT" >&2
+  exit 1
+fi
+
+echo "Disk before stale runner workdir cleanup:"
+df -h "$WORK_ROOT" || true
+
+find "$WORK_ROOT" -mindepth 1 -maxdepth 1 -type d ! -path "$RUN_DIR" -print0 |
+  while IFS= read -r -d '' stale_dir; do
+    if [[ -z "$stale_dir" || "$stale_dir" == "$WORK_ROOT" || "$stale_dir" == "$RUN_DIR" ]]; then
+      echo "Refusing to remove unsafe path: $stale_dir" >&2
+      exit 1
+    fi
+    echo "Removing stale runner workdir: $stale_dir"
+    rm -rf -- "$stale_dir"
+  done
+
+echo "Disk after stale runner workdir cleanup:"
+df -h "$WORK_ROOT" || true

@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROTOC_VERSION="25.1"
+CREATE_DMG_VERSION="1.2.3"
+CREATE_DMG_SHA256="8cf7b4ae540801171f4f630f1f2956913aaa87483b7ac03458f52b6cd0c48953"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+fail() {
+  echo "error: $*" >&2
+  if [[ "${LOOM_MACOS_OPTIONAL:-}" == "1" ]]; then
+    echo "warning: macOS app bundle build is not ready on this host; skipping optional CI build." >&2
+    if [[ -n "${GITHUB_ENV:-}" ]]; then
+      echo "LOOM_MACOS_BUILD_READY=false" >> "$GITHUB_ENV"
+    fi
+    exit 0
+  fi
+  exit 1
+}
+
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || fail "$1 is required on PATH"
+}
+
+find_brew() {
+  if command -v brew >/dev/null 2>&1; then
+    command -v brew
+  elif [[ -x /opt/homebrew/bin/brew ]]; then
+    echo /opt/homebrew/bin/brew
+  elif [[ -x /usr/local/bin/brew ]]; then
+    echo /usr/local/bin/brew
+  else
+    return 1
+  fi
+}
+
+add_gitea_path() {
+  local path_entry="$1"
+  case ":$PATH:" in
+    *":$path_entry:"*) ;;
+    *) export PATH="$path_entry:$PATH" ;;
+  esac
+
+  if [[ -n "${GITHUB_PATH:-}" ]]; then
+    echo "$path_entry" >> "$GITHUB_PATH"
+  fi
+}
+
+install_create_dmg_from_release() {
+  local tools_dir="$REPO_ROOT/.tools/create-dmg"
+  local install_dir="$tools_dir/create-dmg-$CREATE_DMG_VERSION"
+  local archive
+
+  if [[ ! -x "$install_dir/create-dmg" ]]; then
+    echo "Installing create-dmg $CREATE_DMG_VERSION into $tools_dir..."
+    mkdir -p "$tools_dir"
+    rm -rf "$install_dir"
+    archive="$(mktemp -t loom-create-dmg.XXXXXXXXXX)"
+    curl -fsSL -o "$archive" \
+      "https://github.com/create-dmg/create-dmg/archive/refs/tags/v${CREATE_DMG_VERSION}.tar.gz"
+    echo "${CREATE_DMG_SHA256}  $archive" | shasum -a 256 -c -
+    tar -xzf "$archive" -C "$tools_dir"
+    rm "$archive"
+    chmod +x "$install_dir/create-dmg"
+  fi
+
+  add_gitea_path "$install_dir"
+}
+
+echo "Checking Xcode developer directory..."
+DEVELOPER_DIR="$(xcode-select -p 2>/dev/null || true)"
+if [[ -z "$DEVELOPER_DIR" || "$DEVELOPER_DIR" == "/Library/Developer/CommandLineTools" ]]; then
+  fail "full Xcode is required. Install Xcode.app, then run: sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer"
+fi
+
+xcodebuild -version || fail "xcodebuild is not usable; run xcodebuild -runFirstLaunch and accept the license"
+
+echo "Checking Metal toolchain..."
+if ! xcrun --find metal >/dev/null 2>&1 || ! xcrun --find metallib >/dev/null 2>&1; then
+  echo "Metal tools are missing; attempting to install the Xcode MetalToolchain component..."
+  xcodebuild -downloadComponent MetalToolchain || true
+fi
+xcrun --find metal >/dev/null 2>&1 || fail "xcrun cannot find metal; install the Xcode MetalToolchain component"
+xcrun --find metallib >/dev/null 2>&1 || fail "xcrun cannot find metallib; install the Xcode MetalToolchain component"
+
+echo "Checking Rust toolchain..."
+bash "$REPO_ROOT/script/loom/ensure_rust"
+require_command cargo
+require_command rustc
+
+echo "Checking cargo-bundle..."
+if ! command -v cargo-bundle >/dev/null 2>&1; then
+  cargo install cargo-bundle --git=https://github.com/burtonageo/cargo-bundle --rev ae4c76e92c08774bf54ff077b1c52e3d1cd6c16d
+fi
+
+echo "Checking create-dmg..."
+if ! command -v create-dmg >/dev/null 2>&1; then
+  if BREW_PATH="$(find_brew)"; then
+    BREW_PREFIX="$("$BREW_PATH" --prefix)"
+    add_gitea_path "$BREW_PREFIX/bin"
+
+    if ! "$BREW_PATH" list create-dmg >/dev/null 2>&1; then
+      "$BREW_PATH" install create-dmg
+    fi
+  else
+    install_create_dmg_from_release
+  fi
+fi
+require_command create-dmg
+
+echo "Checking protoc..."
+if command -v protoc >/dev/null 2>&1; then
+  PROTOC_PATH="$(command -v protoc)"
+else
+  case "$(uname -m)" in
+    arm64|aarch64)
+      PROTOC_ZIP="protoc-${PROTOC_VERSION}-osx-aarch_64.zip"
+      PROTOC_SHA256="320308ce18c359564948754f51748de41cf02a4e7edf0cf47a805b9d38610f16"
+      ;;
+    x86_64)
+      PROTOC_ZIP="protoc-${PROTOC_VERSION}-osx-x86_64.zip"
+      PROTOC_SHA256="72c6d6b2bc855ff8688c3b7fb31288ccafd0ab55256ff8382d5711ecfcc11f4f"
+      ;;
+    *) fail "unsupported macOS architecture for protoc: $(uname -m)" ;;
+  esac
+
+  PROTOC_ROOT="$REPO_ROOT/.tools/protoc"
+  PROTOC_PATH="$PROTOC_ROOT/bin/protoc"
+  if [[ ! -x "$PROTOC_PATH" ]]; then
+    mkdir -p "$PROTOC_ROOT"
+    curl -fsSL -o /tmp/loom-protoc.zip \
+      "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/${PROTOC_ZIP}"
+    echo "${PROTOC_SHA256}  /tmp/loom-protoc.zip" | shasum -a 256 -c -
+    unzip -oq /tmp/loom-protoc.zip -d "$PROTOC_ROOT"
+    rm /tmp/loom-protoc.zip
+  fi
+fi
+
+"$PROTOC_PATH" --version
+
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "PROTOC=$PROTOC_PATH" >> "$GITHUB_ENV"
+  echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+fi
+
+cargo bundle --help >/dev/null
+echo "macOS build dependencies are ready."
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "LOOM_MACOS_BUILD_READY=true" >> "$GITHUB_ENV"
+fi

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Loom Documentation
+    url: https://github.com/rustcor-foundry/loom/blob/main/docs
+    about: Read Loom feature and development docs.
+  - name: Loom Changelog
+    url: https://github.com/rustcor-foundry/loom/blob/main/docs/development/changelog.md
+    about: See the local-first changes maintained in this fork.

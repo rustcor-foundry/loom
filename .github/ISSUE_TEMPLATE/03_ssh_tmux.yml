@@ -1,0 +1,73 @@
+name: SSH tmux Issues? Use this template
+description: "Issue template specialized for circumstances where SSH integration with tmux fails."
+labels: ["bug", "area:ssh"]
+body:
+  - type: checkboxes
+    attributes:
+      label: "Pre-submit Checks"
+      options:
+        - label: "I have searched existing Loom SSH issues and there are no duplicates"
+          required: true
+        - label: "I have checked the Loom docs and my issue is not already covered"
+          required: true
+        - label: "I have included logs when they are relevant and redacted secrets before posting"
+          required: false
+  - type: textarea
+    id: "shell-output"
+    attributes:
+      label: "Include shell output"
+      description: "Click the top-right icon of your terminal block, select Copy, and paste the contents here. Please redact personal details."
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: "screenshots-logs"
+    attributes:
+      label: "Screenshots, videos, and logs"
+      description: "If applicable, add screenshots, videos, or logs to help us understand the problem."
+    validations:
+      required: false
+  - type: dropdown
+    id: "os"
+    attributes:
+      label: "Operating system (OS)"
+      multiple: false
+      options:
+        - "Select an OS"
+        - macOS
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: "os-version"
+    attributes:
+      label: "Operating system and version"
+      description: "For example: Debian 12"
+    validations:
+      required: true
+  - type: input
+    id: "loom-version"
+    attributes:
+      label: "Loom Version"
+      description: "Loom version/build details."
+    validations:
+      required: false
+  - type: dropdown
+    id: "linear-label-ssh-tmux"
+    attributes:
+      label: "Loom Internal (ignore) - linear-label:7a739baa-09c3-499e-a0c9-a1a16c090597"
+      multiple: false
+      options:
+        - Ignore
+    validations:
+      required: false
+  - type: dropdown
+    id: "linear-label-bug"
+    attributes:
+      label: "Loom Internal (ignore): linear-label:b8107fdf-ba31-488d-b103-d271c89cac3e"
+      multiple: false
+      options:
+        - Ignore
+    validations:
+      required: false

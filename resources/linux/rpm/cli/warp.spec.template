@@ -1,0 +1,82 @@
+###############################################################################
+# Package Spec
+###############################################################################
+
+Summary:     The orchestration platform for cloud agents.
+Name:        oz@@CHANNEL_SUFFIX@@
+Version:     @@VERSION@@
+Release:     @@RELEASE@@
+Vendor:      Rustcor Foundry
+Url:         https://github.com/rustcor-foundry/loom
+Packager:    Loom Linux Maintainers <linux-maintainers@rustcor.org>
+License:     Proprietary
+Obsoletes:   oz = v0.2026.02.09.06.06.stable_00
+Obsoletes:   oz = v0.2026.02.09.06.06.stable_02
+Obsoletes:   oz = v0.2026.02.10.11.37.stable_00
+Obsoletes:   oz = v0.2026.02.10.11.37.stable_01
+Obsoletes:   oz = v0.2026.02.11.08.23.stable_00
+
+
+# The prefix specifies where the majority of the application files are,
+# allowing the package to be relocatable.
+prefix:      /opt
+
+# We're not including debug info, so don't register the build ID with the
+# machine's registry of build IDs.
+%define _build_id_links none
+
+###############################################################################
+# Description
+###############################################################################
+
+%description
+The Oz CLI is a tool for running, managing, and orchestrating coding agents at scale.
+Use the CLI to:
+* Launch and inspect cloud agents
+* Schedule cloud agents to run in the future
+* Manage the environments that cloud agents run in
+* Upload secrets to Oz's secure storage
+
+###############################################################################
+# Build rule - how does the package get built?
+###############################################################################
+%build
+
+# Nothing to do here - the application should have already been built before we
+# attempt to package it.
+
+###############################################################################
+# Install rule - where should the files live, post-install?
+###############################################################################
+%install
+
+# Populate the buildroot directory with the package contents, in the
+# appropriate locations.
+mkdir -p %{buildroot}
+OPT_DIR="%{prefix}/rustcor/loom/%{name}" @@WORKSPACEROOT@@/script/linux/bundle_install %{buildroot}
+
+# Set up a symlink from the system's bin dir to our installed executable.
+mkdir -p %{buildroot}%{_bindir}
+ln -s %{prefix}/rustcor/loom/%{name}/@@BINARY_NAME@@ %{buildroot}%{_bindir}/@@BINARY_NAME@@
+
+###############################################################################
+# Files listing - what files will end up in the package?
+###############################################################################
+%files
+
+# Most things go into this directory.
+%{prefix}/rustcor/loom/%{name}
+
+# We also install a symlink in the system bin directory.
+%{_bindir}/@@BINARY_NAME@@
+
+###############################################################################
+# Post-install rule - what do we need to do on the user's machine to complete
+#                     installation?
+###############################################################################
+%post
+
+# Loom RPM repository auto-configuration is disabled until Loom owns a public
+# Linux package feed and signing key.
+
+exit 0

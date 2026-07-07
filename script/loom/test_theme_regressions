@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cargo test -p warp default_theme_uses_loom_bridge_palette --locked
+cargo test -p warp adeberry_compatibility_slot_uses_loom_classic_palette --locked
