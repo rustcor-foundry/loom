@@ -7,7 +7,7 @@ source code to a cloud model. Open source. Vendor-agnostic. Local-first by
 default.
 
 Maintained by [Rustcor](https://rustcor.com). Built on the open-source Warp
-terminal foundation. Current release: `v0.1.7`.
+terminal foundation. Current release: `v0.1.8`.
 
 ---
 
