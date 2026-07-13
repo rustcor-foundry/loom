@@ -1,0 +1,24 @@
+input_classifier/models/**/*tokenizer.json linguist-generated=true
+
+# CI and bundle scripts must keep Unix line endings on every platform.
+.gitattributes text eol=lf
+.gitea/workflows/*.yml text eol=lf
+script/bootstrap text eol=lf
+script/bundle text eol=lf
+script/compile_icon text eol=lf
+script/copy_conditional_skills text eol=lf
+script/prepare_bundled_resources text eol=lf
+script/presubmit text eol=lf
+script/run text eol=lf
+script/sync-upstream text eol=lf
+script/loom/check_desktop text eol=lf
+script/loom/check_portable_crates text eol=lf
+script/loom/test_theme_regressions text eol=lf
+script/linux/bundle text eol=lf
+script/linux/bundle_appimage text eol=lf
+script/linux/bundle_install text eol=lf
+script/linux/linuxdeploy-plugin-warp text eol=lf
+*.sh text eol=lf
+
+# Windows scripts are intentionally checked out with CRLF.
+*.ps1 text eol=crlf

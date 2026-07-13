@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bash script/loom/check_build_helpers
+cargo check -p warp --locked

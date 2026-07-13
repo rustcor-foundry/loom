@@ -1,0 +1,23 @@
+[Desktop Entry]
+# The version of the desktop entry spec this conforms to.
+Version=1.0
+
+Type=Application
+
+Name=Loom Dev
+GenericName=TerminalEmulator
+
+Exec=warp-terminal-dev %U
+StartupWMClass=net.rustcor.LoomDev
+
+Keywords=shell;prompt;command;commandline;cmd;
+
+Icon=net.rustcor.LoomDev
+
+Categories=System;TerminalEmulator;
+
+# Don't run this application within a terminal.
+Terminal=false
+
+# Register ourselves as the handler for loomdev:// URLs.
+MimeType=x-scheme-handler/loomdev;

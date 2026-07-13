@@ -1,0 +1,213 @@
+use super::{
+    settings_page::{
+        render_body_item, AdditionalInfo, MatchData, PageType, SettingsPageMeta,
+        SettingsPageViewHandle, SettingsWidget,
+    },
+    LocalOnlyIconState, SettingsSection, ToggleState,
+};
+use crate::{appearance::Appearance, auth::AuthStateProvider, drive::settings::WarpDriveSettings};
+use warp_core::{features::FeatureFlag, report_if_error, settings::ToggleableSetting as _};
+use warpui::{
+    elements::{Container, Element, Flex, MouseStateHandle, ParentElement, Shrinkable},
+    fonts::Weight,
+    ui_components::{
+        components::{UiComponent, UiComponentStyles},
+        switch::SwitchStateHandle,
+    },
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+
+#[derive(Debug, Clone)]
+pub enum WarpDriveSettingsPageAction {
+    ToggleShowWarpDrive,
+}
+
+pub enum WarpDriveSettingsPageEvent {}
+
+pub struct WarpDriveSettingsPageView {
+    page: PageType<Self>,
+}
+
+impl WarpDriveSettingsPageView {
+    pub fn new(_ctx: &mut ViewContext<Self>) -> Self {
+        Self {
+            page: PageType::new_uncategorized(
+                vec![
+                    Box::new(WarpDriveHeaderWidget::default()),
+                    Box::new(WarpDriveToggleWidget::default()),
+                ],
+                None,
+            ),
+        }
+    }
+}
+
+impl Entity for WarpDriveSettingsPageView {
+    type Event = WarpDriveSettingsPageEvent;
+}
+
+impl TypedActionView for WarpDriveSettingsPageView {
+    type Action = WarpDriveSettingsPageAction;
+
+    fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {
+        match action {
+            WarpDriveSettingsPageAction::ToggleShowWarpDrive => {
+                WarpDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(settings.enable_warp_drive.toggle_and_save_value(ctx));
+                });
+                ctx.notify();
+            }
+        }
+    }
+}
+
+impl View for WarpDriveSettingsPageView {
+    fn ui_name() -> &'static str {
+        "WarpDrivePage"
+    }
+
+    fn render(&self, app: &AppContext) -> Box<dyn Element> {
+        self.page.render(self, app)
+    }
+}
+
+impl SettingsPageMeta for WarpDriveSettingsPageView {
+    fn section() -> SettingsSection {
+        SettingsSection::WarpDrive
+    }
+
+    fn should_render(&self, _ctx: &AppContext) -> bool {
+        FeatureFlag::OpenWarpNewSettingsModes.is_enabled()
+    }
+
+    fn update_filter(&mut self, query: &str, ctx: &mut ViewContext<Self>) -> MatchData {
+        self.page.update_filter(query, ctx)
+    }
+
+    fn scroll_to_widget(&mut self, widget_id: &'static str) {
+        self.page.scroll_to_widget(widget_id)
+    }
+
+    fn clear_highlighted_widget(&mut self) {
+        self.page.clear_highlighted_widget();
+    }
+}
+
+impl From<ViewHandle<WarpDriveSettingsPageView>> for SettingsPageViewHandle {
+    fn from(view_handle: ViewHandle<WarpDriveSettingsPageView>) -> Self {
+        SettingsPageViewHandle::WarpDrive(view_handle)
+    }
+}
+
+#[derive(Default)]
+struct WarpDriveHeaderWidget {}
+
+impl SettingsWidget for WarpDriveHeaderWidget {
+    type View = WarpDriveSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "loom drive local shares cloud services"
+    }
+
+    fn should_render(&self, app: &AppContext) -> bool {
+        FeatureFlag::SkipFirebaseAnonymousUser.is_enabled()
+            && AuthStateProvider::as_ref(app)
+                .get()
+                .is_anonymous_or_logged_out()
+    }
+
+    fn render(
+        &self,
+        _view: &Self::View,
+        appearance: &Appearance,
+        _app: &AppContext,
+    ) -> Box<dyn Element> {
+        let message = appearance
+            .ui_builder()
+            .paragraph("Loom Drive is reserved for local shares and future Loom cloud services. Account-free setup does not require a hosted sign-up.")
+            .with_style(UiComponentStyles {
+                font_color: Some(
+                    appearance
+                        .theme()
+                        .sub_text_color(appearance.theme().surface_2())
+                        .into_solid(),
+                ),
+                font_size: Some(14.),
+                font_weight: Some(Weight::Normal),
+                ..Default::default()
+            })
+            .build()
+            .finish();
+
+        Container::new(
+            Flex::row()
+                .with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Center)
+                .with_child(Shrinkable::new(1., message).finish())
+                .finish(),
+        )
+        .with_padding_bottom(15.)
+        .finish()
+    }
+}
+
+#[derive(Default)]
+struct WarpDriveToggleWidget {
+    switch_state: SwitchStateHandle,
+    info_icon_mouse_state: MouseStateHandle,
+}
+
+impl SettingsWidget for WarpDriveToggleWidget {
+    type View = WarpDriveSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "loom drive tools panel command palette search workflows prompts notebooks environment variables"
+    }
+
+    fn render(
+        &self,
+        _view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        let settings = WarpDriveSettings::as_ref(app);
+        let is_anonymous_or_logged_out = FeatureFlag::SkipFirebaseAnonymousUser.is_enabled()
+            && AuthStateProvider::as_ref(app)
+                .get()
+                .is_anonymous_or_logged_out();
+
+        render_body_item::<WarpDriveSettingsPageAction>(
+            "Loom Drive".into(),
+            Some(AdditionalInfo {
+                mouse_state: self.info_icon_mouse_state.clone(),
+                on_click_action: None,
+                secondary_text: None,
+                tooltip_override_text: Some(
+                    "Local shares and optional Loom cloud services are planned for this area."
+                        .to_string(),
+                ),
+            }),
+            LocalOnlyIconState::Hidden,
+            if is_anonymous_or_logged_out {
+                ToggleState::Disabled
+            } else {
+                ToggleState::Enabled
+            },
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*settings.enable_warp_drive && !is_anonymous_or_logged_out)
+                .with_disabled(is_anonymous_or_logged_out)
+                .build()
+                .on_click(move |ctx, _, _| {
+                    if !is_anonymous_or_logged_out {
+                        ctx.dispatch_typed_action(
+                            WarpDriveSettingsPageAction::ToggleShowWarpDrive,
+                        );
+                    }
+                })
+                .finish(),
+            Some("This area will support local shares first, with optional Loom cloud services later. Hosted Drive sync remains unavailable without an account-backed service.".into()),
+        )
+    }
+}

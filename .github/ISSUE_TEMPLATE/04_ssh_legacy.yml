@@ -1,0 +1,115 @@
+name: Legacy SSH Issues? Use this template
+description: "(Legacy) Issue template for cases where the shell does not bootstrap as a subshell over SSH."
+labels: ["bug", "area:ssh"]
+body:
+  - type: checkboxes
+    attributes:
+      label: "Pre-submit Checks"
+      options:
+        - label: "I have searched existing Loom SSH issues and there are no duplicates"
+          required: true
+        - label: "I have checked the Loom docs and my issue is not already covered"
+          required: true
+        - label: "I have included logs when they are relevant and redacted secrets before posting"
+          required: false
+  - type: dropdown
+    id: "os"
+    attributes:
+      label: "Operating system (OS)"
+      multiple: false
+      options:
+        - "Select an OS"
+        - macOS
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: "os-version"
+    attributes:
+      label: "Operating System and Version"
+      description: "For example: Debian 12"
+    validations:
+      required: true
+  - type: input
+    id: "local-shell-version"
+    attributes:
+      label: "Local Shell Version"
+      description: "Output of `echo $BASH_VERSION`, `echo $ZSH_VERSION`, or `$PSVersionTable.PSVersion`."
+    validations:
+      required: true
+  - type: input
+    id: "remote-shell-version"
+    attributes:
+      label: "Remote Shell Version"
+      description: "Output of `echo $BASH_VERSION` or `echo $ZSH_VERSION` on the remote host."
+    validations:
+      required: true
+  - type: input
+    id: "loom-version"
+    attributes:
+      label: "Loom Version"
+      description: "Open Settings > About and copy the version/build details if available."
+    validations:
+      required: true
+  - type: checkboxes
+    id: "rcfiles"
+    attributes:
+      label: "Have you tried commenting out system and user rc files?"
+      description: "If the issue is with system or user rc files, temporarily disable custom rc file content to isolate the failure."
+      options:
+        - label: "Yes"
+  - type: textarea
+    id: "screenshots-logs"
+    attributes:
+      label: "Screenshots, videos, and logs"
+      description: "If applicable, add screenshots, videos, or logs to help us understand the problem."
+    validations:
+      required: false
+  - type: textarea
+    id: "xtrace-output"
+    attributes:
+      label: "Include shell xtrace output"
+      description: "1. Ensure you're on a recent Loom build. 2. Start an SSH session with shell debug mode enabled. 3. Save the full output starting from the ssh command block and redact secrets before posting."
+    validations:
+      required: true
+  - type: dropdown
+    id: "blocker"
+    attributes:
+      label: "Does this block you from using Loom daily?"
+      description: "All feedback will be reviewed, even if you select No."
+      multiple: false
+      options:
+        - "No"
+        - "Yes, this issue prevents me from using Loom daily."
+    validations:
+      required: true
+  - type: dropdown
+    id: "terminals"
+    attributes:
+      label: "Is this an issue only in Loom?"
+      description: "Verifying this issue does not happen in other terminals helps prioritize the fix."
+      multiple: false
+      options:
+        - "Yes, I confirmed that this only happens in Loom, not other terminals."
+        - "No, this issue happens in Loom and other terminals."
+    validations:
+      required: true
+  - type: dropdown
+    id: "linear-label-ssh"
+    attributes:
+      label: "Loom Internal (ignore) - linear-label:e7dfaa84-5fdb-4a00-b754-d8912da923fa"
+      multiple: false
+      options:
+        - Ignore
+    validations:
+      required: false
+  - type: dropdown
+    id: "linear-label-bug"
+    attributes:
+      label: "Loom Internal (ignore): linear-label:b8107fdf-ba31-488d-b103-d271c89cac3e"
+      multiple: false
+      options:
+        - Ignore
+    validations:
+      required: false

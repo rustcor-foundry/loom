@@ -1,0 +1,5 @@
+# Loom package repository auto-configuration is disabled until Loom owns a
+# public Linux package feed and signing key.
+#
+# Keep this template as the Debian packaging hook point for future
+# infrastructure, but do not install inherited signing keys or package sources.
