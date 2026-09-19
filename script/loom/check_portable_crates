@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cargo check -p warp_core -p warp_util -p warp_cli --locked

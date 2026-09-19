@@ -1,0 +1,11 @@
+#!/bin/bash
+
+XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-~/.config}
+
+# Allow users to override command-line options
+if [[ -f $XDG_CONFIG_HOME/loom@@CHANNEL_SUFFIX@@-flags.conf ]]; then
+    LOOM_USER_FLAGS="$(grep -v '^#' $XDG_CONFIG_HOME/loom@@CHANNEL_SUFFIX@@-flags.conf)"
+fi
+
+# Launch
+exec /opt/rustcor/loom/loom@@CHANNEL_SUFFIX@@/@@BINARY_NAME@@ $LOOM_USER_FLAGS "$@"

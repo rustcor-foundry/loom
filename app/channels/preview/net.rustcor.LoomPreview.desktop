@@ -1,0 +1,23 @@
+[Desktop Entry]
+# The version of the desktop entry spec this conforms to.
+Version=1.0
+
+Type=Application
+
+Name=Loom Preview
+GenericName=TerminalEmulator
+
+Exec=warp-terminal-preview %U
+StartupWMClass=net.rustcor.LoomPreview
+
+Keywords=shell;prompt;command;commandline;cmd;
+
+Icon=net.rustcor.LoomPreview
+
+Categories=System;TerminalEmulator;
+
+# Don't run this application within a terminal.
+Terminal=false
+
+# Register ourselves as the handler for loompreview:// URLs.
+MimeType=x-scheme-handler/loompreview;

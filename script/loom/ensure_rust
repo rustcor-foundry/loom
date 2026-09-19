@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="$HOME/.cargo/bin:$PATH"
+
+if ! command -v rustup >/dev/null 2>&1; then
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "rustup is not installed, and curl is not available to install it." >&2
+    exit 1
+  fi
+
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --no-modify-path
+fi
+
+if [ -n "${GITHUB_PATH:-}" ]; then
+  echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+fi
+
+rustup show
+cargo --version

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if command -v pwsh >/dev/null 2>&1; then
+    pwsh -NoProfile -ExecutionPolicy Bypass -File ops/branding/apply_loom_branding.ps1 "$@"
+elif command -v powershell.exe >/dev/null 2>&1; then
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ops/branding/apply_loom_branding.ps1 "$@"
+else
+    echo "PowerShell is required for apply-loom-branding." >&2
+    exit 1
+fi
+

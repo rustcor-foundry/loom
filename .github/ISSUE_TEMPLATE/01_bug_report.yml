@@ -1,0 +1,136 @@
+name: Bug Report
+description: "Found a bug? Search existing Loom issues and docs first so we can keep reports focused."
+labels: ["bug", "ready-to-implement"]
+body:
+  - type: checkboxes
+    attributes:
+      label: "Pre-submit Checks"
+      options:
+        - label: "I have searched existing Loom bugs and there are no duplicates"
+          required: true
+        - label: "I have checked the Loom docs and my issue is not already covered"
+          required: true
+        - label: "I have included local provider, model, endpoint, or CLI backend details for AI issues when relevant"
+          required: false
+        - label: "I have included logs when they are relevant and redacted secrets before posting"
+          required: false
+  - type: textarea
+    id: "describe-the-bug"
+    attributes:
+      label: "Describe the bug"
+      description: "A clear and concise description of what the bug is."
+      placeholder: Tell us what you see.
+    validations:
+      required: true
+  - type: textarea
+    id: "to-reproduce"
+    attributes:
+      label: "To reproduce"
+      description: "Bug reports with clear reproduction are easier to prioritize and fix."
+      placeholder: "Steps to reproduce: 1. Go to '...' 2. Click on '...' 3. See error '...'"
+    validations:
+      required: true
+  - type: textarea
+    id: "expected-behavior"
+    attributes:
+      label: "Expected behavior"
+      description: "A clear and concise description of what you expected to happen."
+      placeholder: Tell us what you expect to see.
+    validations:
+      required: false
+  - type: textarea
+    id: "screenshots-logs"
+    attributes:
+      label: "Screenshots, videos, and logs"
+      description: "If applicable, add screenshots, videos, or logs to help us understand the problem."
+    validations:
+      required: false
+  - type: dropdown
+    id: "os"
+    attributes:
+      label: "Operating system (OS)"
+      multiple: false
+      options:
+        - "Select an OS"
+        - macOS
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: "os-version"
+    attributes:
+      label: "Operating system and version"
+      description: "For example: Debian 12, Windows 11 24H2, or macOS 15."
+    validations:
+      required: true
+  - type: input
+    id: "local-shell-version"
+    attributes:
+      label: "Shell version"
+      description: "For example, `bash --version`, `zsh --version`, or `$PSVersionTable.PSVersion`."
+    validations:
+      required: false
+  - type: input
+    id: "loom-version"
+    attributes:
+      label: "Current Loom version"
+      description: "Open Settings > About and copy the version/build details if available."
+    validations:
+      required: false
+  - type: dropdown
+    id: "regression"
+    attributes:
+      label: "Regression"
+      description: "Is this a regression that used to work in a previous Loom version?"
+      multiple: false
+      options:
+        - "No, this bug or issue has existed throughout my experience using Loom"
+        - "Yes, this bug started recently or with a specific Loom version"
+    validations:
+      required: true
+  - type: input
+    id: "loom-version-regression-date"
+    attributes:
+      label: "Recent working Loom date"
+      description: "Most recent date that Loom worked as expected."
+    validations:
+      required: false
+  - type: textarea
+    id: "additional-context"
+    attributes:
+      label: "Additional context"
+      description: "Add any other context about the problem. On Linux, tell us if you are using X11 or Wayland. For graphical issues, include relevant rendering logs and `eglinfo` output when available."
+    validations:
+      required: false
+  - type: dropdown
+    id: "blocker"
+    attributes:
+      label: "Does this block you from using Loom daily?"
+      description: "All feedback will be reviewed, even if you select No."
+      multiple: false
+      options:
+        - "No"
+        - "Yes, this issue prevents me from using Loom daily."
+    validations:
+      required: true
+  - type: dropdown
+    id: "terminals"
+    attributes:
+      label: "Is this an issue only in Loom?"
+      description: "Verifying this issue does not happen in other terminals helps prioritize the fix."
+      multiple: false
+      options:
+        - "Yes, I confirmed that this only happens in Loom, not other terminals."
+        - "No, this issue happens in Loom and other terminals."
+    validations:
+      required: true
+  - type: dropdown
+    id: "linear-label-bug"
+    attributes:
+      label: "Loom Internal (ignore): linear-label:b9d78064-c89e-4973-b153-5178a31ee54e"
+      multiple: false
+      options:
+        - Ignore
+    validations:
+      required: false

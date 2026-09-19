@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$REPO_ROOT"
+
+echo "Checking Loom shell build helpers..."
+
+SHELL_HELPERS=(
+  "script/loom/check_build_helpers"
+  "script/loom/check_desktop"
+  "script/loom/clean_gitea_runner_workdirs"
+  "script/loom/check_portable_crates"
+  "script/loom/ensure_cargo_release_deps"
+  "script/loom/ensure_linux_build_deps"
+  "script/loom/ensure_linux_release_deps"
+  "script/loom/ensure_macos_build_deps"
+  "script/loom/ensure_rust"
+  "script/loom/test_theme_regressions"
+)
+
+for helper in "${SHELL_HELPERS[@]}"; do
+  bash -n "$helper"
+done
+
+echo "Checking Loom Python build helpers..."
+python3 -m py_compile script/loom/gitea_release_upload.py
